@@ -191,6 +191,12 @@ GitHub Pages automatically publishes updates when changes are pushed to the conf
   <strong>Building, experimenting, and learning at the intersection of software and robotics.</strong>
 </p>
 
-<p align="center">
-  © Jeelkumar Agravat
-</p>
+## Copyright
+
+© 2026 Jeelkumar Agravat. All Rights Reserved.
+
+The original source code, visual design, graphics, and written content
+of this portfolio are protected by copyright.
+
+No permission is granted to reproduce, redistribute, or reuse these
+materials without prior written authorization from the author.
