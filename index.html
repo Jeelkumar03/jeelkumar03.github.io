@@ -92,15 +92,192 @@
         }
 
         /* =========================================================
-           PARTICLE STAGE (WebGL)
+           AMBIENT PARTICLE CLUSTERS, RED GLOW FIELD & SCROLL ROBOT
            ========================================================= */
-        #gl {
+        #bg-mesh {
             position: fixed;
             inset: 0;
             width: 100%;
             height: 100%;
             z-index: 0;
             pointer-events: none;
+        }
+
+        #gl {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Scroll-Tracking Autonomous Robot Navigator */
+        .robo-nav {
+            position: fixed;
+            right: clamp(12px, 2.2vw, 28px);
+            top: 96px;
+            bottom: 36px;
+            width: 54px;
+            z-index: 25;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .robo-rail {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .robo-track-line {
+            position: absolute;
+            left: 50%;
+            top: 14px;
+            bottom: 14px;
+            width: 1px;
+            transform: translateX(-50%);
+            background: linear-gradient(
+                to bottom,
+                rgba(244, 242, 239, 0.06),
+                rgba(225, 29, 25, 0.28) 50%,
+                rgba(244, 242, 239, 0.06)
+            );
+        }
+
+        .robo-track-fill {
+            position: absolute;
+            left: 50%;
+            top: 14px;
+            width: 2px;
+            height: 0%;
+            max-height: calc(100% - 28px);
+            transform: translateX(-50%);
+            background: linear-gradient(to bottom, rgba(225, 29, 25, 0.25), var(--accent-hi));
+            border-radius: 2px;
+        }
+
+        .robo-waypoints {
+            position: absolute;
+            inset: 14px 0;
+            pointer-events: auto;
+        }
+
+        .robo-wp {
+            position: absolute;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 18px;
+            height: 18px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .robo-wp::before {
+            content: "";
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--surface-3);
+            border: 1px solid var(--line-strong);
+            transition: transform 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
+        }
+
+        .robo-wp:hover::before,
+        .robo-wp.active::before {
+            background: var(--accent-hi);
+            border-color: var(--accent-hi);
+            transform: scale(1.35);
+        }
+
+        .robo-wp-tip {
+            position: absolute;
+            right: 26px;
+            white-space: nowrap;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--ink-2);
+            background: rgba(16, 16, 19, 0.92);
+            border: 1px solid var(--line-strong);
+            padding: 3px 8px;
+            border-radius: 6px;
+            opacity: 0;
+            transform: translateX(4px);
+            pointer-events: none;
+            transition: opacity 0.16s var(--ease), transform 0.16s var(--ease);
+        }
+
+        .robo-wp:hover .robo-wp-tip {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .robo-bot {
+            position: absolute;
+            left: 50%;
+            top: 14px;
+            width: 44px;
+            height: 54px;
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+            cursor: pointer;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+            transition: filter 0.2s var(--ease);
+        }
+
+        .robo-bot:hover {
+            filter: drop-shadow(0 6px 18px rgba(225, 29, 25, 0.38));
+        }
+
+        .robo-bot svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .robo-tag {
+            position: absolute;
+            right: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 9px;
+            border-radius: 6px;
+            background: rgba(16, 16, 19, 0.92);
+            border: 1px solid rgba(225, 29, 25, 0.35);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--ink);
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0.92;
+        }
+
+        .robo-tag-idx {
+            color: var(--accent-hi);
+        }
+
+        @media (max-width: 900px) {
+            .robo-nav {
+                right: 6px;
+                width: 38px;
+                top: 84px;
+                bottom: 24px;
+            }
+            .robo-tag {
+                display: none;
+            }
+            .robo-bot {
+                width: 36px;
+                height: 44px;
+            }
         }
 
         /* =========================================================
@@ -139,17 +316,41 @@
         }
 
         .brand-mark {
-            width: 28px;
-            height: 28px;
-            border-radius: 6px;
+            position: relative;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
             border: 1px solid var(--line-strong);
             background: var(--surface-2);
+            overflow: hidden;
             display: grid;
             place-items: center;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--ink);
+            flex-shrink: 0;
+            transition: border-color 0.2s var(--ease);
+        }
+
+        .brand:hover .brand-mark {
+            border-color: var(--accent-hi);
+        }
+
+        .brand-mark img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+
+        .brand-mark.missing::after {
+            content: "";
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .brand-mark.missing img {
+            display: none;
         }
 
         .nav-links {
@@ -1396,12 +1597,99 @@
 
 <body>
 
+    <canvas id="bg-mesh" aria-hidden="true"></canvas>
     <canvas id="gl" aria-hidden="true"></canvas>
+
+    <!-- Autonomous Scroll-Tracking Robot Navigator -->
+    <aside class="robo-nav" id="roboNav" aria-label="Section Scroll Navigator">
+        <div class="robo-rail" id="roboRail">
+            <div class="robo-track-line"></div>
+            <div class="robo-track-fill" id="roboTrackFill"></div>
+
+            <div class="robo-waypoints" id="roboWaypoints">
+                <button type="button" class="robo-wp active" data-target="hero" style="top: 0%;" aria-label="Scroll to Top">
+                    <span class="robo-wp-tip">00 · Top</span>
+                </button>
+                <button type="button" class="robo-wp" data-target="about" style="top: 25%;" aria-label="Scroll to About">
+                    <span class="robo-wp-tip">01 · About</span>
+                </button>
+                <button type="button" class="robo-wp" data-target="skills" style="top: 50%;" aria-label="Scroll to Skills">
+                    <span class="robo-wp-tip">02 · Skills</span>
+                </button>
+                <button type="button" class="robo-wp" data-target="work" style="top: 75%;" aria-label="Scroll to Work">
+                    <span class="robo-wp-tip">03 · Work</span>
+                </button>
+                <button type="button" class="robo-wp" data-target="contact" style="top: 100%;" aria-label="Scroll to Contact">
+                    <span class="robo-wp-tip">04 · Contact</span>
+                </button>
+            </div>
+
+            <div class="robo-bot" id="roboBot" role="button" tabindex="0" title="Click to advance section" aria-label="Scroll robot navigator">
+                <div class="robo-tag" id="roboTag">
+                    <span class="robo-tag-idx" id="roboTagIdx">00</span>
+                    <span id="roboTagLabel">TOP</span>
+                </div>
+                <svg viewBox="0 0 64 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="visorGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#ff3b30" stop-opacity="0.55"/>
+                            <stop offset="100%" stop-color="#ff3b30" stop-opacity="0"/>
+                        </radialGradient>
+                        <linearGradient id="chassisGrad" x1="14" y1="20" x2="50" y2="62" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#23232b"/>
+                            <stop offset="100%" stop-color="#111116"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Thruster Exhaust Plume (scales dynamically with scroll velocity) -->
+                    <g id="roboThruster" transform="translate(32, 65)">
+                        <ellipse cx="0" cy="4" rx="8" ry="5" fill="url(#visorGlow)"/>
+                        <path d="M-5 0 L0 10 L5 0 Z" fill="#ff3b30" fill-opacity="0.85"/>
+                        <path d="M-2.5 0 L0 6 L2.5 0 Z" fill="#f4f2ef" fill-opacity="0.9"/>
+                    </g>
+
+                    <!-- Antenna & Beacon -->
+                    <line x1="32" y1="6" x2="32" y2="16" stroke="#8c8780" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="32" cy="5" r="3.2" fill="#ff3b30"/>
+                    <circle cx="32" cy="5" r="7" fill="url(#visorGlow)"/>
+
+                    <!-- Stabilizer Side Thrusters / Arms -->
+                    <rect id="roboArmL" x="7" y="38" width="6" height="15" rx="3" fill="#1b1b22" stroke="rgba(244,242,239,0.22)" stroke-width="1.2"/>
+                    <rect id="roboArmR" x="51" y="38" width="6" height="15" rx="3" fill="#1b1b22" stroke="rgba(244,242,239,0.22)" stroke-width="1.2"/>
+
+                    <!-- Head Unit -->
+                    <rect x="15" y="15" width="34" height="22" rx="7" fill="url(#chassisGrad)" stroke="rgba(244,242,239,0.28)" stroke-width="1.4"/>
+                    <!-- Visor Screen -->
+                    <rect x="19" y="19" width="26" height="13" rx="4" fill="#09090b" stroke="rgba(255,59,48,0.4)" stroke-width="1"/>
+                    <!-- Expressive LED Eyes (track scroll direction) -->
+                    <g id="roboEyes">
+                        <rect x="23" y="23.5" width="6.5" height="4" rx="2" fill="#ff3b30"/>
+                        <rect x="34.5" y="23.5" width="6.5" height="4" rx="2" fill="#ff3b30"/>
+                        <circle cx="25" cy="24.8" r="0.9" fill="#f4f2ef"/>
+                        <circle cx="36.5" cy="24.8" r="0.9" fill="#f4f2ef"/>
+                    </g>
+
+                    <!-- Torso Core -->
+                    <rect x="17" y="39" width="30" height="22" rx="6" fill="url(#chassisGrad)" stroke="rgba(244,242,239,0.24)" stroke-width="1.4"/>
+                    <!-- Chest Telemetry Core -->
+                    <rect x="23" y="44" width="18" height="11" rx="3" fill="#0c0c10" stroke="rgba(244,242,239,0.12)" stroke-width="1"/>
+                    <circle cx="28" cy="49.5" r="2.2" fill="#ff3b30"/>
+                    <line x1="33" y1="48" x2="38" y2="48" stroke="#f4f2ef" stroke-opacity="0.6" stroke-width="1.4" stroke-linecap="round"/>
+                    <line x1="33" y1="51.5" x2="36.5" y2="51.5" stroke="#ff3b30" stroke-width="1.4" stroke-linecap="round"/>
+
+                    <!-- Lower Thruster Nozzle -->
+                    <path d="M24 61 H40 L37 65 H27 Z" fill="#23232b" stroke="rgba(244,242,239,0.22)" stroke-width="1.2"/>
+                </svg>
+            </div>
+        </div>
+    </aside>
 
     <header>
         <div class="nav-inner">
             <a href="#hero" class="brand">
-                <span class="brand-mark">JA</span>
+                <span class="brand-mark" id="brandAvatar">
+                    <img src="profile.jpg" alt="Jeelkumar Agravat" onerror="document.getElementById('brandAvatar').classList.add('missing')">
+                </span>
                 <span>Jeelkumar Agravat</span>
             </a>
 
@@ -2419,6 +2707,329 @@
 
         requestAnimationFrame(tick);
         detectSection();
+
+        /* ============================================================
+           4. DRIFTING PARTICLE CLUSTERS + PULSING RED GLOW FIELD
+           ============================================================ */
+        (() => {
+            const bgCanvas = document.getElementById("bg-mesh");
+            if (!bgCanvas) return;
+            const ctx = bgCanvas.getContext("2d");
+
+            let bw = 0, bh = 0, dpr = 1;
+            let ptrX = 0.5, ptrY = 0.5, curX = 0.5, curY = 0.5;
+            let scrollOffset = 0;
+
+            function resizeBg() {
+                dpr = Math.min(devicePixelRatio || 1, 2);
+                bw = innerWidth;
+                bh = innerHeight;
+                bgCanvas.width = Math.floor(bw * dpr);
+                bgCanvas.height = Math.floor(bh * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            addEventListener("resize", resizeBg, { passive: true });
+            addEventListener("pointermove", e => {
+                ptrX = e.clientX / Math.max(bw, 1);
+                ptrY = e.clientY / Math.max(bh, 1);
+            }, { passive: true });
+            addEventListener("scroll", () => {
+                scrollOffset = scrollY;
+            }, { passive: true });
+
+            resizeBg();
+
+            // Soft glowing & dimming crimson nodes distributed across the background
+            const RED_NODES = [
+                { nx: 0.16, ny: 0.22, r: 0.42, speed: 0.55, phase: 0.0,  driftX: 0.05, driftY: 0.04 },
+                { nx: 0.82, ny: 0.30, r: 0.46, speed: 0.42, phase: 1.8,  driftX: 0.06, driftY: 0.05 },
+                { nx: 0.48, ny: 0.56, r: 0.50, speed: 0.36, phase: 3.4,  driftX: 0.04, driftY: 0.06 },
+                { nx: 0.20, ny: 0.82, r: 0.44, speed: 0.48, phase: 4.9,  driftX: 0.05, driftY: 0.04 },
+                { nx: 0.84, ny: 0.78, r: 0.45, speed: 0.52, phase: 2.5,  driftX: 0.05, driftY: 0.05 }
+            ];
+
+            // Moving Particle Clusters (autonomous swarms drifting & breathing across the canvas)
+            const CLUSTER_COUNT = innerWidth < 760 ? 5 : 8;
+            const clusters = Array.from({ length: CLUSTER_COUNT }, (_, cIdx) => {
+                const memberCount = innerWidth < 760 ? 11 : 16;
+                const isCrimsonCluster = cIdx % 2 === 0;
+                return {
+                    cx: Math.random(),
+                    cy: Math.random(),
+                    vx: (Math.random() < 0.5 ? -1 : 1) * (0.00018 + Math.random() * 0.00022),
+                    vy: (Math.random() < 0.5 ? -1 : 1) * (0.00014 + Math.random() * 0.00018),
+                    depth: 0.45 + Math.random() * 0.55,
+                    pulseSpeed: 0.7 + Math.random() * 0.8,
+                    pulsePhase: Math.random() * Math.PI * 2,
+                    crimson: isCrimsonCluster,
+                    members: Array.from({ length: memberCount }, () => ({
+                        angle: Math.random() * Math.PI * 2,
+                        dist: 12 + Math.random() * 58,
+                        angVel: (Math.random() < 0.5 ? -1 : 1) * (0.18 + Math.random() * 0.42),
+                        wobbleAmp: 4 + Math.random() * 10,
+                        wobbleFreq: 0.6 + Math.random() * 1.1,
+                        phase: Math.random() * Math.PI * 2,
+                        size: 1.0 + Math.random() * 1.6,
+                        red: isCrimsonCluster ? Math.random() < 0.72 : Math.random() < 0.28
+                    }))
+                };
+            });
+
+            let startT = performance.now();
+
+            function drawBg(now) {
+                requestAnimationFrame(drawBg);
+                const t = RM ? 0 : (now - startT) * 0.001;
+
+                curX += (ptrX - curX) * 0.04;
+                curY += (ptrY - curY) * 0.04;
+
+                ctx.clearRect(0, 0, bw, bh);
+
+                const diag = Math.max(bw, bh);
+
+                // A. Soft glowing & dimming red color pattern across the background
+                for (let i = 0; i < RED_NODES.length; i++) {
+                    const node = RED_NODES[i];
+                    // Smooth wave between 0.18 (dimmed) and 1.0 (soft glow)
+                    const pulse = 0.5 + 0.5 * Math.sin(t * node.speed + node.phase);
+                    const easedPulse = pulse * pulse * (3 - 2 * pulse);
+                    const peakAlpha = 0.022 + easedPulse * 0.072;
+                    const midAlpha  = 0.008 + easedPulse * 0.028;
+
+                    const px = bw * (node.nx + Math.sin(t * 0.22 + node.phase) * node.driftX - (curX - 0.5) * 0.04);
+                    const py = bh * (node.ny + Math.cos(t * 0.19 + node.phase) * node.driftY - (curY - 0.5) * 0.04);
+                    const rad = diag * node.r * (0.92 + easedPulse * 0.14);
+
+                    const grad = ctx.createRadialGradient(px, py, 0, px, py, rad);
+                    grad.addColorStop(0, `rgba(235, 34, 28, ${peakAlpha.toFixed(4)})`);
+                    grad.addColorStop(0.5, `rgba(165, 18, 16, ${midAlpha.toFixed(4)})`);
+                    grad.addColorStop(1, "rgba(9, 9, 11, 0)");
+
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, bw, bh);
+                }
+
+                // B. Drifting & orbiting particle clusters with faint internal links
+                for (let c = 0; c < clusters.length; c++) {
+                    const cl = clusters[c];
+                    if (!RM) {
+                        cl.cx += cl.vx;
+                        cl.cy += cl.vy;
+                        if (cl.cx < -0.08) cl.cx = 1.08;
+                        if (cl.cx > 1.08)  cl.cx = -0.08;
+                        if (cl.cy < -0.08) cl.cy = 1.08;
+                        if (cl.cy > 1.08)  cl.cy = -0.08;
+                    }
+
+                    const centerX = cl.cx * bw - (curX - 0.5) * 32 * cl.depth;
+                    const centerY = ((cl.cy * bh - scrollOffset * 0.08 * cl.depth) % (bh + 160) + (bh + 160)) % (bh + 160) - 80 - (curY - 0.5) * 32 * cl.depth;
+                    const clusterGlow = 0.45 + 0.55 * Math.sin(t * cl.pulseSpeed + cl.pulsePhase);
+
+                    // Soft cluster aura
+                    const aura = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 95 * cl.depth);
+                    if (cl.crimson) {
+                        aura.addColorStop(0, `rgba(255, 59, 48, ${(0.055 * clusterGlow * cl.depth).toFixed(4)})`);
+                    } else {
+                        aura.addColorStop(0, `rgba(244, 242, 239, ${(0.024 * clusterGlow * cl.depth).toFixed(4)})`);
+                    }
+                    aura.addColorStop(1, "rgba(9, 9, 11, 0)");
+                    ctx.fillStyle = aura;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 95 * cl.depth, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Compute member positions
+                    const pts = [];
+                    for (let m = 0; m < cl.members.length; m++) {
+                        const mb = cl.members[m];
+                        const a = mb.angle + t * mb.angVel;
+                        const r = (mb.dist + Math.sin(t * mb.wobbleFreq + mb.phase) * mb.wobbleAmp) * cl.depth;
+                        pts.push({
+                            x: centerX + Math.cos(a) * r,
+                            y: centerY + Math.sin(a) * r,
+                            size: mb.size * cl.depth,
+                            red: mb.red,
+                            twinkle: 0.45 + 0.55 * Math.sin(t * 1.6 + mb.phase)
+                        });
+                    }
+
+                    // Faint proximity filaments inside the cluster
+                    ctx.lineWidth = 0.7;
+                    for (let i = 0; i < pts.length; i++) {
+                        for (let j = i + 1; j < pts.length; j++) {
+                            const dx = pts[i].x - pts[j].x;
+                            const dy = pts[i].y - pts[j].y;
+                            const d2 = dx * dx + dy * dy;
+                            const maxD = 46 * cl.depth;
+                            if (d2 < maxD * maxD) {
+                                const alpha = (1 - Math.sqrt(d2) / maxD) * 0.14 * clusterGlow;
+                                ctx.strokeStyle = cl.crimson
+                                    ? `rgba(255, 59, 48, ${alpha.toFixed(3)})`
+                                    : `rgba(244, 242, 239, ${(alpha * 0.75).toFixed(3)})`;
+                                ctx.beginPath();
+                                ctx.moveTo(pts[i].x, pts[i].y);
+                                ctx.lineTo(pts[j].x, pts[j].y);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+
+                    // Draw cluster particles
+                    for (let i = 0; i < pts.length; i++) {
+                        const p = pts[i];
+                        const alpha = (0.28 + 0.42 * p.twinkle * clusterGlow) * cl.depth;
+                        ctx.fillStyle = p.red
+                            ? `rgba(255, 59, 48, ${alpha.toFixed(3)})`
+                            : `rgba(244, 242, 239, ${(alpha * 0.85).toFixed(3)})`;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            requestAnimationFrame(drawBg);
+        })();
+
+        /* ============================================================
+           5. AUTONOMOUS SCROLL-TRACKING ROBOT NAVIGATOR
+           ============================================================ */
+        (() => {
+            const rail = document.getElementById("roboRail");
+            const bot = document.getElementById("roboBot");
+            const fill = document.getElementById("roboTrackFill");
+            const thruster = document.getElementById("roboThruster");
+            const eyes = document.getElementById("roboEyes");
+            const armL = document.getElementById("roboArmL");
+            const armR = document.getElementById("roboArmR");
+            const tagIdx = document.getElementById("roboTagIdx");
+            const tagLabel = document.getElementById("roboTagLabel");
+            const waypoints = [...document.querySelectorAll(".robo-wp")];
+
+            if (!rail || !bot) return;
+
+            const SEC_META = {
+                hero:    { idx: "00", label: "TOP" },
+                about:   { idx: "01", label: "ABOUT" },
+                skills:  { idx: "02", label: "SKILLS" },
+                work:    { idx: "03", label: "WORK" },
+                contact: { idx: "04", label: "CONTACT" }
+            };
+
+            const ORDER = ["hero", "about", "skills", "work", "contact"];
+            let currentBotY = 14;
+            let targetBotY = 14;
+            let lastScrollY = scrollY;
+            let smoothVel = 0;
+            let activeSec = "hero";
+
+            // Position waypoints proportionally to actual section scroll positions
+            function layoutWaypoints() {
+                const maxScroll = Math.max(document.documentElement.scrollHeight - innerHeight, 1);
+                waypoints.forEach(wp => {
+                    const id = wp.dataset.target;
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    const pct = id === "hero"
+                        ? 0
+                        : Math.min(100, Math.max(0, (el.offsetTop / maxScroll) * 100));
+                    wp.style.top = pct.toFixed(2) + "%";
+                });
+            }
+
+            waypoints.forEach(wp => {
+                wp.addEventListener("click", () => {
+                    const el = document.getElementById(wp.dataset.target);
+                    if (el) el.scrollIntoView({ behavior: "smooth" });
+                });
+            });
+
+            // Clicking the robot cycles to the next section (or back to top at Contact)
+            function advanceSection() {
+                const i = ORDER.indexOf(activeSec);
+                const nextId = ORDER[(i + 1) % ORDER.length];
+                const el = document.getElementById(nextId);
+                if (el) el.scrollIntoView({ behavior: "smooth" });
+            }
+
+            bot.addEventListener("click", advanceSection);
+            bot.addEventListener("keydown", e => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    advanceSection();
+                }
+            });
+
+            addEventListener("resize", layoutWaypoints, { passive: true });
+            window.addEventListener("load", layoutWaypoints);
+            setTimeout(layoutWaypoints, 400);
+
+            function animateRobot(now) {
+                requestAnimationFrame(animateRobot);
+
+                const maxScroll = Math.max(document.documentElement.scrollHeight - innerHeight, 1);
+                const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
+
+                const railH = rail.clientHeight;
+                const usableH = Math.max(railH - 28, 1);
+                targetBotY = 14 + progress * usableH;
+
+                // Spring follow along the vertical rail
+                currentBotY += (targetBotY - currentBotY) * (RM ? 1 : 0.16);
+                const hoverBob = RM ? 0 : Math.sin(now * 0.004) * 2.5;
+
+                // Scroll velocity for thruster flame & tilt
+                const rawVel = scrollY - lastScrollY;
+                lastScrollY = scrollY;
+                smoothVel += (rawVel - smoothVel) * 0.18;
+
+                const tilt = RM ? 0 : Math.max(-10, Math.min(10, smoothVel * 0.22));
+                bot.style.top = (currentBotY + hoverBob).toFixed(2) + "px";
+                bot.style.transform = `translate(-50%, -50%) rotate(${tilt.toFixed(2)}deg)`;
+
+                if (fill) {
+                    fill.style.height = Math.max(0, currentBotY - 14).toFixed(2) + "px";
+                }
+
+                // Dynamic thruster flare & eye look direction
+                if (thruster && !RM) {
+                    const boost = Math.min(1.85, 0.75 + Math.abs(smoothVel) * 0.035);
+                    thruster.setAttribute("transform", `translate(32, 65) scale(1, ${boost.toFixed(2)})`);
+                }
+                if (eyes && !RM) {
+                    const eyeShiftY = Math.max(-1.6, Math.min(1.6, smoothVel * 0.08));
+                    eyes.setAttribute("transform", `translate(0, ${eyeShiftY.toFixed(2)})`);
+                }
+                if (armL && armR && !RM) {
+                    const armSwing = Math.sin(now * 0.004) * 1.5 - smoothVel * 0.06;
+                    armL.setAttribute("transform", `translate(0, ${armSwing.toFixed(2)})`);
+                    armR.setAttribute("transform", `translate(0, ${(-armSwing).toFixed(2)})`);
+                }
+
+                // Update active section readout on the robot HUD tag
+                const middle = scrollY + innerHeight * 0.48;
+                let found = "hero";
+                for (let i = 0; i < ORDER.length; i++) {
+                    const el = document.getElementById(ORDER[i]);
+                    if (el && el.getBoundingClientRect().top + scrollY <= middle) {
+                        found = ORDER[i];
+                    }
+                }
+                if (found !== activeSec) {
+                    activeSec = found;
+                    const meta = SEC_META[found];
+                    if (tagIdx) tagIdx.textContent = meta.idx;
+                    if (tagLabel) tagLabel.textContent = meta.label;
+                    waypoints.forEach(wp => {
+                        wp.classList.toggle("active", wp.dataset.target === found);
+                    });
+                }
+            }
+
+            requestAnimationFrame(animateRobot);
+        })();
     </script>
 </body>
 
